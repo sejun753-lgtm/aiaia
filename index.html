@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>자동 학습 AI 체험</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        input, button { margin: 5px 0; padding: 5px; }
+        #result { margin-top: 20px; }
+        canvas { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>자동 학습 AI 체험</h1>
+
+    <div id="inputSection">
+        <label>이름: <input type="text" id="username"></label><br>
+        <label>하루 학습 시간(시간): <input type="number" id="hours" step="0.1"></label><br>
+        <label>집중도(1~10): <input type="number" id="focus" min="1" max="10"></label><br>
+        <label>과목: <input type="text" id="subject"></label><br>
+        <button onclick="submitData()">제출</button>
+    </div>
+
+    <div id="result" style="display:none;">
+        <h2 id="plan"></h2>
+        <canvas id="chart" width="400" height="200"></canvas>
+    </div>
+
+<script>
+let userData = {};
+
+function submitData() {
+    const username = document.getElementById('username').value;
+    const hours = parseFloat(document.getElementById('hours').value);
+    const focus = parseFloat(document.getElementById('focus').value);
+    const subject = document.getElementById('subject').value;
+
+    if (!username || !hours || !focus || !subject) {
+        alert("모든 항목을 입력하세요.");
+        return;
+    }
+
+    if (!userData[username]) userData[username] = [];
+    userData[username].push({hours, focus, subject});
+
+    // 자동 피드백 계산: 집중도 기반 개선
+    const lastEntry = userData[username][userData[username].length-1];
+    const improved_hours = lastEntry.hours * (lastEntry.focus / 10) * (1 + Math.random()*0.1);
+    const planText = `${subject} 공부를 하루 ${improved_hours.toFixed(1)}시간 추천합니다 (자동 피드백 적용)`;
+
+    showResult(username, planText);
+}
+
+function showResult(username, planText) {
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('plan').innerText = planText;
+
+    const past_hours = userData[username].map(e => e.hours);
+    const past_focus = userData[username].map(e => e.focus);
+    const subjects = userData[username].map(e => e.subject);
+
+    // Chart.js
+    const ctx = document.getElementById('chart').getContext('2d');
+    if (window.myChart) window.myChart.destroy();
+    window.myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: subjects,
+            datasets: [
+                { label: '학습 시간', data: past_hours, borderColor: 'blue', fill: false },
+                { label: '집중도', data: past_focus, borderColor: 'green', fill: false }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
